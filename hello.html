@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>InterviewAI — Powered by Nova 2 Sonic</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #07080c;
+  --surface: #0d0e14;
+  --surface2: #13141c;
+  --border: rgba(255,255,255,0.06);
+  --accent: #4f7cff;
+  --accent2: #b06bff;
+  --accent3: #00e5b0;
+  --text: #ecedf5;
+  --muted: #5a5f74;
+  --danger: #ff6b7a;
+  --warn: #ffb86c;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── BG ── */
+.bg-noise {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+.bg-glow {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 15%, rgba(79,124,255,0.09) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 85% 85%, rgba(176,107,255,0.07) 0%, transparent 55%),
+    radial-gradient(ellipse 35% 35% at 50% 50%, rgba(0,229,176,0.04) 0%, transparent 60%);
+}
+
+/* ── NAV ── */
+nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 2.5rem;
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(24px);
+  background: rgba(7,8,12,0.8);
+  position: sticky; top: 0; z-index: 100;
+}
+.logo {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem;
+  letter-spacing: -0.5px;
+  background: linear-gradient(120deg, #4f7cff 0%, #b06bff 60%, #00e5b0 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.nav-right { display: flex; align-items: center; gap: 0.8rem; }
+.nav-badge {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em;
+  padding: 0.25rem 0.7rem; border-radius: 999px;
+  background: rgba(79,124,255,0.1); border: 1px solid rgba(79,124,255,0.25);
+  color: #7fa3ff;
+}
+.nav-step-dots { display: flex; gap: 6px; align-items: center; }
+.nav-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--surface2); border: 1.5px solid var(--border);
+  transition: all 0.3s;
+}
+.nav-dot.active { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 8px rgba(79,124,255,0.5); }
+.nav-dot.done { background: var(--accent3); border-color: var(--accent3); }
+
+/* ── PAGE TRANSITIONS ── */
+.page { display: none; }
+.page.active { display: block; animation: fadeUp 0.45s cubic-bezier(0.22,1,0.36,1) forwards; }
+.interview-page { display: none; }
+.interview-page.active { display: grid; animation: fadeUp 0.45s cubic-bezier(0.22,1,0.36,1) forwards; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══════════════════════════════
+   PAGE 1 — SETUP
+══════════════════════════════ */
+.setup-wrap {
+  max-width: 900px; margin: 0 auto;
+  padding: 3rem 1.5rem 6rem;
+  position: relative; z-index: 1;
+}
+.hero { margin-bottom: 3rem; }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent3); margin-bottom: 1rem;
+}
+.hero-eyebrow::before { content: ''; width: 20px; height: 1px; background: var(--accent3); }
+.hero h1 {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(2.4rem, 6vw, 3.8rem); line-height: 1.05; letter-spacing: -2px;
+  margin-bottom: 1rem;
+}
+.hero h1 .grad {
+  background: linear-gradient(120deg, #4f7cff 0%, #b06bff 55%, #00e5b0 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero p { color: var(--muted); font-size: 1rem; line-height: 1.75; max-width: 520px; font-weight: 300; }
+
+/* Grid layout */
+.setup-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+}
+.setup-grid.cols-1 { grid-template-columns: 1fr; }
+.setup-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+/* Field card */
+.field-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px; padding: 1.4rem;
+  transition: border-color 0.25s, box-shadow 0.25s;
+  position: relative; overflow: hidden;
+}
+.field-card::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(79,124,255,0.5), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.field-card:focus-within { border-color: rgba(79,124,255,0.35); }
+.field-card:focus-within::after { opacity: 1; }
+
+.field-label {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 0.9rem;
+}
+.field-icon {
+  width: 24px; height: 24px; border-radius: 6px;
+  background: rgba(79,124,255,0.1); display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem;
+}
+
+/* Chips */
+.chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.chip {
+  padding: 0.3rem 0.8rem; border-radius: 999px;
+  border: 1.5px solid var(--border); background: transparent;
+  font-size: 0.78rem; font-weight: 500; cursor: pointer;
+  transition: all 0.18s; color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent2); }
+.chip.sel { border-color: var(--accent); background: rgba(79,124,255,0.1); color: #a0bbff; }
+
+/* Difficulty */
+.diff-row { display: flex; gap: 0.5rem; }
+.diff-btn {
+  flex: 1; padding: 0.55rem;
+  border: 1.5px solid var(--border); border-radius: 10px;
+  background: var(--surface2); color: var(--muted);
+  font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  transition: all 0.18s; font-family: 'DM Sans', sans-serif;
+}
+.diff-btn:hover { border-color: var(--accent); color: var(--accent); }
+.diff-btn.sel.easy { border-color: var(--accent3); background: rgba(0,229,176,0.08); color: var(--accent3); }
+.diff-btn.sel.medium { border-color: var(--warn); background: rgba(255,184,108,0.08); color: var(--warn); }
+.diff-btn.sel.hard { border-color: var(--danger); background: rgba(255,107,122,0.08); color: var(--danger); }
+
+/* Inputs */
+select, input[type="text"], textarea {
+  width: 100%; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text); font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem; padding: 0.65rem 0.9rem; outline: none;
+  transition: border-color 0.2s; resize: none;
+}
+select:focus, input:focus, textarea:focus { border-color: rgba(79,124,255,0.4); }
+select option { background: #10111a; }
+textarea { min-height: 110px; line-height: 1.65; }
+
+/* Upload */
+.upload-zone {
+  border: 1.5px dashed var(--border); border-radius: 12px;
+  padding: 1.4rem; text-align: center; cursor: pointer;
+  transition: all 0.22s; background: var(--surface2);
+  position: relative;
+}
+.upload-zone:hover { border-color: var(--accent); background: rgba(79,124,255,0.03); }
+.upload-zone.has-file { border-color: var(--accent3); background: rgba(0,229,176,0.03); }
+.upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload-icon { font-size: 1.7rem; margin-bottom: 0.35rem; }
+.upload-hint { font-size: 0.78rem; color: var(--muted); }
+.upload-hint strong { color: var(--text); }
+.file-badge { font-size: 0.78rem; color: var(--accent3); font-weight: 500; margin-top: 0.3rem; }
+
+/* Persona cards */
+.persona-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; }
+.persona-card {
+  border: 1.5px solid var(--border); border-radius: 13px;
+  padding: 0.9rem 0.6rem; cursor: pointer;
+  transition: all 0.2s; background: var(--surface2); text-align: center;
+}
+.persona-card:hover { border-color: rgba(79,124,255,0.4); }
+.persona-card.sel { border-color: var(--accent); background: rgba(79,124,255,0.07); }
+.persona-emoji { font-size: 1.4rem; margin-bottom: 0.3rem; }
+.persona-name { font-size: 0.78rem; font-weight: 600; }
+.persona-desc { font-size: 0.68rem; color: var(--muted); margin-top: 0.15rem; }
+
+/* Start button */
+.btn-start {
+  width: 100%; padding: 1.05rem; margin-top: 1.5rem;
+  background: linear-gradient(120deg, #4f7cff, #b06bff);
+  color: white; border: none; border-radius: 14px;
+  font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+  cursor: pointer; transition: all 0.25s; letter-spacing: 0.2px;
+  position: relative; overflow: hidden;
+}
+.btn-start::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(120deg, rgba(255,255,255,0.12), transparent);
+  opacity: 0; transition: opacity 0.2s;
+}
+.btn-start:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(79,124,255,0.35); }
+.btn-start:hover::before { opacity: 1; }
+.btn-start:active { transform: translateY(0); }
+
+/* ══════════════════════════════
+   PAGE 2 — INTERVIEW
+══════════════════════════════ */
+.interview-page {
+  height: calc(100vh - 57px);
+  grid-template-columns: 1fr 400px;
+}
+
+/* Left — Orb Panel */
+.orb-panel {
+  display: flex; flex-direction: column;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  position: relative; overflow: hidden;
+}
+.orb-stage {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative; gap: 2.5rem;
+}
+
+/* ── THE ORB ── */
+.orb-container {
+  position: relative; width: 220px; height: 220px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Outer rings */
+.orb-ring {
+  position: absolute; border-radius: 50%;
+  border: 1px solid transparent; pointer-events: none;
+}
+.orb-ring-1 {
+  width: 220px; height: 220px;
+  border-color: rgba(79,124,255,0.15);
+  animation: ringPulse 3s ease-in-out infinite;
+}
+.orb-ring-2 {
+  width: 180px; height: 180px;
+  border-color: rgba(176,107,255,0.12);
+  animation: ringPulse 3s ease-in-out infinite 0.4s;
+}
+.orb-ring-3 {
+  width: 140px; height: 140px;
+  border-color: rgba(0,229,176,0.1);
+  animation: ringPulse 3s ease-in-out infinite 0.8s;
+}
+@keyframes ringPulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+
+/* Core orb */
+.orb-core {
+  width: 110px; height: 110px; border-radius: 50%;
+  position: relative; z-index: 2;
+  background: radial-gradient(circle at 35% 35%, #6b96ff, #4f7cff 40%, #2a1f7a 80%, #0d0e14);
+  box-shadow:
+    0 0 0 1px rgba(79,124,255,0.3),
+    0 0 40px rgba(79,124,255,0.3),
+    0 0 80px rgba(79,124,255,0.15),
+    inset 0 0 30px rgba(176,107,255,0.2);
+  transition: all 0.3s ease;
+}
+.orb-core.speaking {
+  background: radial-gradient(circle at 35% 35%, #c48fff, #b06bff 40%, #4a1a8a 80%, #0d0e14);
+  box-shadow:
+    0 0 0 1px rgba(176,107,255,0.4),
+    0 0 50px rgba(176,107,255,0.4),
+    0 0 100px rgba(176,107,255,0.2),
+    inset 0 0 30px rgba(79,124,255,0.3);
+  animation: orbSpeak 0.6s ease-in-out infinite alternate;
+}
+.orb-core.listening {
+  background: radial-gradient(circle at 35% 35%, #5fffd4, #00e5b0 40%, #006b4f 80%, #0d0e14);
+  box-shadow:
+    0 0 0 1px rgba(0,229,176,0.4),
+    0 0 50px rgba(0,229,176,0.35),
+    0 0 100px rgba(0,229,176,0.15),
+    inset 0 0 30px rgba(79,124,255,0.2);
+  animation: orbListen 0.4s ease-in-out infinite alternate;
+}
+@keyframes orbSpeak {
+  from { transform: scale(1); box-shadow: 0 0 0 1px rgba(176,107,255,0.4), 0 0 50px rgba(176,107,255,0.4), 0 0 100px rgba(176,107,255,0.2); }
+  to   { transform: scale(1.08); box-shadow: 0 0 0 1px rgba(176,107,255,0.5), 0 0 70px rgba(176,107,255,0.55), 0 0 130px rgba(176,107,255,0.3); }
+}
+@keyframes orbListen {
+  from { transform: scale(1); }
+  to   { transform: scale(1.04); }
+}
+
+/* Fluid blobs inside orb */
+.orb-blob {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  mix-blend-mode: screen; opacity: 0;
+  transition: opacity 0.4s;
+}
+.orb-core.speaking .orb-blob,
+.orb-core.listening .orb-blob { opacity: 1; }
+.orb-blob-1 {
+  width: 60px; height: 60px;
+  background: radial-gradient(circle, rgba(255,255,255,0.3), transparent);
+  top: 10px; left: 15px;
+  animation: blobFloat1 2s ease-in-out infinite;
+}
+.orb-blob-2 {
+  width: 40px; height: 40px;
+  background: radial-gradient(circle, rgba(255,255,255,0.2), transparent);
+  bottom: 15px; right: 15px;
+  animation: blobFloat2 2.5s ease-in-out infinite 0.5s;
+}
+@keyframes blobFloat1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(8px, -6px) scale(1.1); }
+  66% { transform: translate(-5px, 4px) scale(0.9); }
+}
+@keyframes blobFloat2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-6px, -8px) scale(1.15); }
+}
+
+/* Frequency bars around orb */
+.freq-bars {
+  position: absolute; inset: 0; border-radius: 50%;
+  pointer-events: none; z-index: 1;
+}
+.freq-bar {
+  position: absolute; bottom: 50%; left: 50%;
+  width: 3px; border-radius: 3px;
+  background: linear-gradient(to top, var(--accent), var(--accent2));
+  transform-origin: bottom center;
+  opacity: 0; transition: opacity 0.3s;
+}
+.freq-bars.active .freq-bar { opacity: 0.7; }
+.freq-bars.listening .freq-bar {
+  background: linear-gradient(to top, var(--accent3), #00b389);
+  opacity: 0.8;
+}
+
+/* Waveform below orb */
+.waveform-container {
+  width: 280px; height: 60px; position: relative;
+}
+canvas#waveCanvas { width: 100%; height: 100%; }
+
+/* State label */
+.orb-state-label {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-size: 0.82rem; font-weight: 500; color: var(--muted);
+  padding: 0.45rem 1.1rem; border-radius: 999px;
+  background: var(--surface2); border: 1px solid var(--border);
+  transition: all 0.3s;
+}
+.orb-state-label.speaking { color: #c48fff; border-color: rgba(176,107,255,0.3); background: rgba(176,107,255,0.06); }
+.orb-state-label.listening { color: var(--accent3); border-color: rgba(0,229,176,0.3); background: rgba(0,229,176,0.05); }
+.state-indicator {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--muted); transition: all 0.3s;
+}
+.orb-state-label.speaking .state-indicator { background: #b06bff; box-shadow: 0 0 8px #b06bff; animation: blink 0.8s infinite; }
+.orb-state-label.listening .state-indicator { background: var(--accent3); box-shadow: 0 0 8px var(--accent3); animation: blink 1.2s infinite; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* Meta bar */
+.orb-meta {
+  padding: 0.8rem 1.5rem;
+  border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  background: rgba(7,8,12,0.6); backdrop-filter: blur(10px);
+}
+.meta-cell { text-align: center; }
+.meta-lbl { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); }
+.meta-val { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; margin-top: 0.15rem; }
+.meta-val.timer-val { color: var(--accent2); font-variant-numeric: tabular-nums; }
+
+/* Progress */
+.progress-wrap { padding: 0.6rem 1.5rem 0; }
+.progress-top { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--muted); margin-bottom: 0.35rem; }
+.progress-track { height: 3px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+.progress-fill {
+  height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width 0.9s cubic-bezier(0.22,1,0.36,1);
+  box-shadow: 0 0 8px rgba(79,124,255,0.4);
+}
+
+/* ── RIGHT PANEL ── */
+.right-panel {
+  display: flex; flex-direction: column;
+  background: var(--surface); overflow: hidden;
+}
+.transcript-hdr {
+  padding: 1.1rem 1.4rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+}
+.transcript-hdr h3 { font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700; }
+.live-pill {
+  font-size: 0.66rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase;
+  padding: 0.22rem 0.6rem; border-radius: 999px;
+  background: rgba(0,229,176,0.08); border: 1px solid rgba(0,229,176,0.25);
+  color: var(--accent3); display: flex; align-items: center; gap: 4px;
+}
+.live-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent3); animation: blink 1s infinite; }
+
+.transcript-body {
+  flex: 1; overflow-y: auto; padding: 1rem 1.4rem;
+  display: flex; flex-direction: column; gap: 0.9rem;
+}
+.transcript-body::-webkit-scrollbar { width: 3px; }
+.transcript-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* Messages */
+.msg { display: flex; gap: 0.65rem; animation: msgIn 0.3s cubic-bezier(0.22,1,0.36,1); }
+@keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.msg-av {
+  width: 26px; height: 26px; border-radius: 50%;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 700; margin-top: 2px;
+}
+.msg.ai .msg-av { background: rgba(79,124,255,0.12); color: #7fa3ff; border: 1px solid rgba(79,124,255,0.25); }
+.msg.user .msg-av { background: rgba(0,229,176,0.1); color: var(--accent3); border: 1px solid rgba(0,229,176,0.2); }
+.msg-body { flex: 1; min-width: 0; }
+.msg-who { font-size: 0.67rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.25rem; }
+.msg.ai .msg-who { color: #7fa3ff; }
+.msg.user .msg-who { color: var(--accent3); }
+.msg-text {
+  font-size: 0.86rem; line-height: 1.65; color: var(--text);
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 4px 13px 13px 13px; padding: 0.65rem 0.9rem;
+}
+.msg.user .msg-text { border-radius: 13px 4px 13px 13px; }
+
+/* Typing dots */
+.typing-dots { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+.typing-dots span {
+  width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+  animation: typingBounce 1.3s ease-in-out infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+@keyframes typingBounce { 0%, 80%, 100% { transform: scale(0.7); opacity: 0.3; } 40% { transform: scale(1); opacity: 1; } }
+
+/* Controls */
+.controls-wrap {
+  padding: 0.9rem 1.4rem 1rem;
+  border-top: 1px solid var(--border);
+  background: rgba(7,8,12,0.7); backdrop-filter: blur(12px);
+  flex-shrink: 0;
+}
+.mic-row { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.65rem; }
+
+.mic-btn {
+  width: 50px; height: 50px; border-radius: 50%; flex-shrink: 0;
+  border: 1.5px solid var(--border); background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.22s; font-size: 1.2rem;
+}
+.mic-btn.active {
+  border-color: var(--danger); background: rgba(255,107,122,0.1);
+  animation: micGlow 1.5s ease-in-out infinite;
+}
+@keyframes micGlow {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255,107,122,0.1); }
+  50%       { box-shadow: 0 0 0 8px rgba(255,107,122,0.05), 0 0 24px rgba(255,107,122,0.2); }
+}
+
+/* Mini waveform in control bar */
+.mini-wave {
+  flex: 1; height: 42px; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; display: flex; align-items: center;
+  padding: 0 0.8rem; gap: 2px;
+}
+.mw-bar {
+  width: 2.5px; background: var(--accent);
+  border-radius: 2px; height: 3px;
+  transition: height 0.07s ease; opacity: 0.5;
+}
+
+.submit-btn {
+  width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none; color: white; font-size: 0.95rem;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.submit-btn:hover { transform: scale(1.07); box-shadow: 0 6px 18px rgba(79,124,255,0.35); }
+
+.kb-hint { font-size: 0.68rem; color: var(--muted); text-align: center; margin-bottom: 0.5rem; }
+.kb-hint kbd {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 4px; padding: 0.1rem 0.35rem; font-size: 0.65rem;
+}
+
+.btn-end-interview {
+  width: 100%; padding: 0.6rem;
+  background: transparent; border: 1px solid rgba(255,107,122,0.2);
+  color: rgba(255,107,122,0.7); border-radius: 10px;
+  font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-end-interview:hover { border-color: var(--danger); color: var(--danger); background: rgba(255,107,122,0.04); }
+
+/* ══════════════════════════════
+   PAGE 3 — REPORT
+══════════════════════════════ */
+.report-wrap {
+  max-width: 780px; margin: 0 auto;
+  padding: 3rem 1.5rem 6rem;
+  position: relative; z-index: 1;
+}
+.report-wrap h1 {
+  font-family: 'Syne', sans-serif; font-size: 2.4rem; font-weight: 800;
+  letter-spacing: -1.5px; margin-bottom: 0.4rem;
+}
+.report-wrap .sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 2.5rem; }
+
+/* Score hero */
+.score-hero {
+  display: flex; align-items: center; gap: 2.5rem;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 2rem; margin-bottom: 1.5rem;
+}
+.score-donut { position: relative; width: 120px; height: 120px; flex-shrink: 0; }
+.score-donut svg { transform: rotate(-90deg); }
+.donut-track { fill: none; stroke: var(--surface2); stroke-width: 9; }
+.donut-fill {
+  fill: none; stroke-width: 9; stroke-linecap: round;
+  stroke: url(#dGrad);
+  stroke-dasharray: 339.3;
+  stroke-dashoffset: 339.3;
+  transition: stroke-dashoffset 1.8s cubic-bezier(0.22,1,0.36,1);
+}
+.score-center-text {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.score-num { font-family: 'Syne', sans-serif; font-size: 1.9rem; font-weight: 800; }
+.score-unit { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.score-text h2 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 0.4rem; }
+.score-text p { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+
+/* Skill bars */
+.skill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-bottom: 1.5rem; }
+.skill-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.1rem;
+}
+.skill-hdr { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 500; color: var(--muted); margin-bottom: 0.65rem; }
+.skill-hdr span { color: var(--text); font-weight: 600; }
+.skill-track { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.skill-fill { height: 100%; border-radius: 3px; transition: width 1.6s cubic-bezier(0.22,1,0.36,1); }
+
+/* Tips */
+.tips-hdr { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.9rem; }
+.tip {
+  display: flex; gap: 0.8rem;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 13px; padding: 1rem;
+  margin-bottom: 0.7rem; transition: border-color 0.2s;
+}
+.tip:hover { border-color: rgba(79,124,255,0.25); }
+.tip-ico { font-size: 1.1rem; flex-shrink: 0; padding-top: 0.1rem; }
+.tip-body { font-size: 0.86rem; line-height: 1.65; color: var(--muted); }
+.tip-body strong { color: var(--text); display: block; margin-bottom: 0.2rem; font-size: 0.88rem; }
+
+.btn-again {
+  margin-top: 2.5rem; padding: 0.9rem 2.5rem;
+  background: linear-gradient(120deg, var(--accent), var(--accent2));
+  color: white; border: none; border-radius: 13px;
+  font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700;
+  cursor: pointer; transition: all 0.25s;
+}
+.btn-again:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(79,124,255,0.35); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .setup-grid { grid-template-columns: 1fr; }
+  .setup-grid.cols-3 { grid-template-columns: 1fr; }
+  .persona-grid { grid-template-columns: 1fr 1fr; }
+  .interview-page { grid-template-columns: 1fr; grid-template-rows: 55vh 45vh; height: auto; }
+  .skill-grid { grid-template-columns: 1fr; }
+  .score-hero { flex-direction: column; text-align: center; }
+  nav { padding: 0.8rem 1.2rem; }
+}
+</style>
+</head>
+<body>
+<div class="bg-noise"></div>
+<div class="bg-glow"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">InterviewAI</div>
+  <div class="nav-right">
+    <div class="nav-step-dots">
+      <div class="nav-dot active" id="nd1"></div>
+      <div class="nav-dot" id="nd2"></div>
+      <div class="nav-dot" id="nd3"></div>
+    </div>
+    <div class="nav-badge">Nova 2 Sonic</div>
+  </div>
+</nav>
+
+<!-- ══════════════════ PAGE 1: SETUP ══════════════════ -->
+<div class="page active" id="page-setup">
+<div class="setup-wrap">
+  <div class="hero">
+    <div class="hero-eyebrow">AI-Powered Interview Coach</div>
+    <h1>Land Your<br/><span class="grad">Dream Job</span></h1>
+    <p>Realistic voice interviews powered by Amazon Nova 2 Sonic. Personalized questions from your CV. Real-time feedback and coaching.</p>
+  </div>
+
+  <!-- Row 1 -->
+  <div class="setup-grid" style="margin-bottom:1rem;">
+    <div class="field-card">
+      <div class="field-label"><div class="field-icon">🌐</div>Interview Language</div>
+      <div class="chips" id="lang-chips">
+        <button class="chip sel" onclick="pickChip(this,'lang')">🇬🇧 English</button>
+        <button class="chip" onclick="pickChip(this,'lang')">🇩🇪 German</button>
+        <button class="chip" onclick="pickChip(this,'lang')">🇫🇷 French</button>
+        <button class="chip" onclick="pickChip(this,'lang')">🇪🇸 Spanish</button>
+        <button class="chip" onclick="pickChip(this,'lang')">🇸🇦 Arabic</button>
+        <button class="chip" onclick="pickChip(this,'lang')">🇮🇳 Hindi</button>
+        <button class="chip" onclick="pickChip(this,'lang')">🇨🇳 Chinese</button>
+      </div>
+    </div>
+    <div class="field-card">
+      <div class="field-label"><div class="field-icon">🎯</div>Difficulty</div>
+      <div class="diff-row">
+        <button class="diff-btn easy sel" onclick="pickDiff(this,'easy')">Easy</button>
+        <button class="diff-btn medium" onclick="pickDiff(this,'medium')">Medium</button>
+        <button class="diff-btn hard" onclick="pickDiff(this,'hard')">Hard</button>
+      </div>
+      <div style="margin-top:0.9rem;">
+        <div class="field-label" style="margin-bottom:0.5rem;"><div class="field-icon">📋</div>Interview Type</div>
+        <select id="int-type">
+          <option>Technical Interview</option>
+          <option>HR / Behavioral</option>
+          <option>Case Study</option>
+          <option>Mixed (Technical + HR)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2 -->
+  <div class="setup-grid" style="margin-bottom:1rem;">
+    <div class="field-card">
+      <div class="field-label"><div class="field-icon">📄</div>Upload Your CV</div>
+      <div class="upload-zone" id="cv-zone">
+        <input type="file" accept=".pdf,.doc,.docx" onchange="onFileUpload(this,'cv-zone','cv-fname')"/>
+        <div class="upload-icon">📎</div>
+        <div class="upload-hint"><strong>Click to upload</strong> or drag &amp; drop</div>
+        <div class="upload-hint">PDF, DOC — Max 5MB</div>
+        <div class="file-badge" id="cv-fname"></div>
+      </div>
+    </div>
+    <div class="field-card">
+      <div class="field-label"><div class="field-icon">💼</div>Job Description</div>
+      <textarea id="job-desc" placeholder="Paste the job description here...
+
+We are looking for a Senior Engineer with experience in..."></textarea>
+    </div>
+  </div>
+
+  <!-- Row 3: Recruiter -->
+  <div class="field-card" style="margin-bottom:1rem;">
+    <div class="field-label"><div class="field-icon">🎭</div>Recruiter Persona (changes how Nova 2 Sonic speaks)</div>
+    <div class="persona-grid">
+      <div class="persona-card sel" onclick="pickPersona(this)">
+        <div class="persona-emoji">🤝</div>
+        <div class="persona-name">Friendly</div>
+        <div class="persona-desc">Warm, encouraging</div>
+      </div>
+      <div class="persona-card" onclick="pickPersona(this)">
+        <div class="persona-emoji">⚡</div>
+        <div class="persona-name">Challenging</div>
+        <div class="persona-desc">Tough, high pressure</div>
+      </div>
+      <div class="persona-card" onclick="pickPersona(this)">
+        <div class="persona-emoji">🏢</div>
+        <div class="persona-name">Corporate</div>
+        <div class="persona-desc">Formal, structured</div>
+      </div>
+      <div class="persona-card" onclick="pickPersona(this)">
+        <div class="persona-emoji">🚀</div>
+        <div class="persona-name">Startup</div>
+        <div class="persona-desc">Casual, fast-paced</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 4 -->
+  <div class="setup-grid" style="margin-bottom:1rem;">
+    <div class="field-card">
+      <div class="field-label"><div class="field-icon">👤</div>Your Name</div>
+      <input type="text" id="cand-name" placeholder="e.g. Sarah Johnson"/>
+      <div style="margin-top:0.8rem;">
+        <div class="field-label" style="margin-bottom:0.5rem;"><div class="field-icon">🏭</div>Target Company (optional)</div>
+        <input type="text" id="company" placeholder="e.g. Google, Amazon, FAANG..."/>
+      </div>
+    </div>
+    <div class="field-card">
+      <div class="field-label"><div class="field-icon">❓</div>Number of Questions</div>
+      <select id="num-q">
+        <option>5 Questions (~10 min)</option>
+        <option selected>10 Questions (~20 min)</option>
+        <option>15 Questions (~30 min)</option>
+        <option>20 Questions (~40 min)</option>
+      </select>
+      <div style="margin-top:0.9rem;">
+        <div class="field-label" style="margin-bottom:0.5rem;"><div class="field-icon">🗣️</div>Nova Voice Style</div>
+        <select id="voice-style">
+          <option>Friendly Female (Nova)</option>
+          <option>Professional Male (Titan)</option>
+          <option>Energetic Female (Aria)</option>
+          <option>Calm Male (Marcus)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-start" onclick="goInterview()">🎙️ &nbsp; Start Voice Interview</button>
+</div>
+</div>
+
+<!-- ══════════════════ PAGE 2: INTERVIEW ══════════════════ -->
+<div class="interview-page" id="page-interview">
+
+  <!-- LEFT: ORB -->
+  <div class="orb-panel">
+    <div class="orb-stage">
+
+      <!-- The animated orb -->
+      <div class="orb-container" id="orb-container">
+        <!-- Rings -->
+        <div class="orb-ring orb-ring-1"></div>
+        <div class="orb-ring orb-ring-2"></div>
+        <div class="orb-ring orb-ring-3"></div>
+
+        <!-- Frequency bars (generated by JS) -->
+        <div class="freq-bars" id="freq-bars"></div>
+
+        <!-- Core orb -->
+        <div class="orb-core" id="orb-core">
+          <div class="orb-blob orb-blob-1"></div>
+          <div class="orb-blob orb-blob-2"></div>
+        </div>
+      </div>
+
+      <!-- Waveform canvas -->
+      <div class="waveform-container">
+        <canvas id="waveCanvas" width="560" height="120"></canvas>
+      </div>
+
+      <!-- State label -->
+      <div class="orb-state-label" id="orb-state-label">
+        <div class="state-indicator" id="state-dot"></div>
+        <span id="state-text">Ready</span>
+      </div>
+
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span>Interview Progress</span>
+        <span id="prog-right">Q1 of 10</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="prog-fill" style="width:10%"></div>
+      </div>
+    </div>
+
+    <!-- Meta -->
+    <div class="orb-meta">
+      <div class="meta-cell">
+        <div class="meta-lbl">Question</div>
+        <div class="meta-val" id="q-counter">1 / 10</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-lbl">Time</div>
+        <div class="meta-val timer-val" id="timer">00:00</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-lbl">Lang</div>
+        <div class="meta-val" id="meta-lang">EN</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-lbl">Mode</div>
+        <div class="meta-val" id="meta-mode" style="font-size:0.72rem;">Tech</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: TRANSCRIPT -->
+  <div class="right-panel">
+    <div class="transcript-hdr">
+      <h3>Live Transcript</h3>
+      <div class="live-pill"><div class="live-dot"></div>Live</div>
+    </div>
+    <div class="transcript-body" id="transcript-body"></div>
+    <div class="controls-wrap">
+      <div class="kb-hint"><kbd>Space</kbd> toggle mic &nbsp;·&nbsp; <kbd>Enter</kbd> submit answer</div>
+      <div class="mic-row">
+        <button class="mic-btn" id="mic-btn" onclick="toggleMic()" title="Toggle Microphone">🎤</button>
+        <div class="mini-wave" id="mini-wave"></div>
+        <button class="submit-btn" onclick="submitAnswer()" title="Submit Answer">➤</button>
+      </div>
+      <button class="btn-end-interview" onclick="goReport()">⏹ &nbsp; End Interview &amp; Get Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ PAGE 3: REPORT ══════════════════ -->
+<div class="page" id="page-report">
+<div class="report-wrap">
+  <h1>Your Report 📊</h1>
+  <p class="sub" id="report-sub">Completed in <span id="final-time">00:00</span> · <span id="final-qs">10</span> questions answered</p>
+
+  <div class="score-hero">
+    <div class="score-donut">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="dGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4f7cff"/>
+            <stop offset="100%" stop-color="#b06bff"/>
+          </linearGradient>
+        </defs>
+        <circle class="donut-track" cx="60" cy="60" r="54"/>
+        <circle class="donut-fill" id="donut-fill" cx="60" cy="60" r="54"/>
+      </svg>
+      <div class="score-center-text">
+        <div class="score-num" id="score-num">78</div>
+        <div class="score-unit">/ 100</div>
+      </div>
+    </div>
+    <div class="score-text">
+      <h2 id="score-verdict">Strong Performance! 🎉</h2>
+      <p id="score-desc">You demonstrated solid knowledge and communicated clearly. A few areas to polish before the real interview.</p>
+    </div>
+  </div>
+
+  <div class="skill-grid">
+    <div class="skill-card">
+      <div class="skill-hdr">Technical Knowledge <span id="s1v">82%</span></div>
+      <div class="skill-track"><div class="skill-fill" id="s1" style="width:0%;background:linear-gradient(90deg,#4f7cff,#b06bff)"></div></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-hdr">Communication <span id="s2v">75%</span></div>
+      <div class="skill-track"><div class="skill-fill" id="s2" style="width:0%;background:linear-gradient(90deg,#00e5b0,#4f7cff)"></div></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-hdr">Confidence & Tone <span id="s3v">70%</span></div>
+      <div class="skill-track"><div class="skill-fill" id="s3" style="width:0%;background:linear-gradient(90deg,#ffb86c,#ff6b7a)"></div></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-hdr">Problem Solving <span id="s4v">88%</span></div>
+      <div class="skill-track"><div class="skill-fill" id="s4" style="width:0%;background:linear-gradient(90deg,#00e5b0,#b06bff)"></div></div>
+    </div>
+  </div>
+
+  <div class="tips-hdr">💡 Personalized Tips from Nova 2 Sonic</div>
+  <div class="tip">
+    <div class="tip-ico">🗣️</div>
+    <div class="tip-body"><strong>Reduce filler words</strong>You used "um" and "uh" frequently during answers. Practice pausing silently — it sounds far more confident and gives you thinking time.</div>
+  </div>
+  <div class="tip">
+    <div class="tip-ico">⏱️</div>
+    <div class="tip-body"><strong>Use the STAR method</strong>For behavioral questions, structure answers as Situation → Task → Action → Result. Your answer to Q3 would have scored much higher with this framework.</div>
+  </div>
+  <div class="tip">
+    <div class="tip-ico">💪</div>
+    <div class="tip-body"><strong>Excellent technical depth on Q5 & Q7</strong>Your system design explanation was clear and well-structured. This is a genuine strength — keep building on it.</div>
+  </div>
+  <div class="tip">
+    <div class="tip-ico">🔍</div>
+    <div class="tip-body"><strong>Ask clarifying questions</strong>In real interviews, asking "Can I clarify the requirements?" before answering shows maturity. You dived in directly — slow down slightly on complex questions.</div>
+  </div>
+
+  <button class="btn-again" onclick="goSetup()">🔄 &nbsp; Start New Interview</button>
+</div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────
+let appState = { page: 'setup', mic: false, speaking: false, q: 1, total: 10, secs: 0 };
+let timerInt = null, wavInt = null, freqInt = null;
+let wavePhase = 0;
+
+// ── Setup interactions ────────────────────────
+function pickChip(el, group) {
+  el.closest('.chips').querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function pickDiff(el, diff) {
+  el.closest('.diff-row').querySelectorAll('.diff-btn').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function pickPersona(el) {
+  el.closest('.persona-grid').querySelectorAll('.persona-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function onFileUpload(input, zoneId, fnId) {
+  if (!input.files[0]) return;
+  document.getElementById(zoneId).classList.add('has-file');
+  document.getElementById(fnId).textContent = '✓ ' + input.files[0].name;
+}
+
+// ── Nav dots ──────────────────────────────────
+function setNavDots(step) {
+  ['nd1','nd2','nd3'].forEach((id,i) => {
+    const el = document.getElementById(id);
+    el.className = 'nav-dot' + (i+1 < step ? ' done' : i+1 === step ? ' active' : '');
+  });
+}
+
+// ── Page navigation ───────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page, .interview-page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goInterview() {
+  // Read config
+  const numStr = document.getElementById('num-q').value;
+  appState.total = parseInt(numStr);
+  appState.q = 1; appState.secs = 0;
+
+  const type = document.getElementById('int-type').value;
+  const langEl = document.querySelector('#lang-chips .chip.sel');
+  const lang = langEl ? langEl.textContent.trim().split(' ').pop().substring(0,2).toUpperCase() : 'EN';
+
+  document.getElementById('q-counter').textContent = '1 / ' + appState.total;
+  document.getElementById('prog-right').textContent = 'Q1 of ' + appState.total;
+  document.getElementById('meta-lang').textContent = lang;
+  document.getElementById('meta-mode').textContent = type.includes('Tech') ? 'Tech' : type.includes('HR') ? 'HR' : type.includes('Case') ? 'Case' : 'Mix';
+
+  document.getElementById('transcript-body').innerHTML = '';
+  showPage('page-interview');
+  setNavDots(2);
+  initMiniWave();
+  buildFreqBars();
+  startTimer();
+
+  // Greeting
+  const name = document.getElementById('cand-name').value || 'there';
+  const company = document.getElementById('company').value;
+  const persona = document.querySelector('.persona-card.sel .persona-name')?.textContent || 'Friendly';
+  const compStr = company ? ` for the role at ${company}` : '';
+  setTimeout(() => {
+    setOrbState('speaking');
+    addMsg('ai', `Hi ${name}! Welcome to your ${type} mock interview${compStr}. I'm your ${persona.toLowerCase()} AI interviewer powered by Amazon Nova 2 Sonic. We'll go through ${appState.total} questions. Speak naturally — I'm listening in real time. Let's begin! 🎙️`);
+    setTimeout(() => { askQ(1); }, 4000);
+  }, 600);
+}
+
+function goReport() {
+  clearInterval(timerInt); clearInterval(wavInt); clearInterval(freqInt);
+  const m = String(Math.floor(appState.secs/60)).padStart(2,'0');
+  const s = String(appState.secs%60).padStart(2,'0');
+  document.getElementById('final-time').textContent = m+':'+s;
+  document.getElementById('final-qs').textContent = appState.q;
+  showPage('page-report');
+  setNavDots(3);
+  setTimeout(animateReport, 350);
+}
+
+function goSetup() {
+  clearInterval(timerInt); clearInterval(wavInt); clearInterval(freqInt);
+  appState = { page:'setup', mic:false, speaking:false, q:1, total:10, secs:0 };
+  document.getElementById('timer').textContent = '00:00';
+  showPage('page-setup');
+  setNavDots(1);
+  resetSkillBars();
+}
+
+// ── Questions ─────────────────────────────────
+const qBank = {
+  tech: [
+    "Can you walk me through how you would design a scalable REST API from scratch?",
+    "Explain the difference between SQL and NoSQL databases — when would you use each?",
+    "What is your experience with cloud platforms like AWS or Azure?",
+    "How do you approach debugging a critical production issue under pressure?",
+    "Describe a time you significantly improved application performance. What was your approach?",
+    "What are microservices and what are their tradeoffs versus a monolithic architecture?",
+    "How do you ensure code quality and maintainability across a team?",
+    "Explain asynchronous programming and give a real-world example from your experience.",
+    "What's your approach to writing unit and integration tests effectively?",
+    "How would you handle a security vulnerability discovered in a live production system?"
+  ],
+  hr: [
+    "Tell me about yourself and what led you to your current career path.",
+    "What are your biggest professional strengths and how have they helped you succeed?",
+    "Describe the most challenging situation you've faced at work and how you handled it.",
+    "Where do you see your career in the next 5 years?",
+    "Why are you specifically interested in this role and our company?",
+    "Tell me about a conflict with a colleague and how you resolved it.",
+    "What motivates you most in your work?",
+    "How do you manage tight deadlines and high-pressure situations?",
+    "Describe your ideal work environment and team culture.",
+    "What's the main reason you're looking to leave your current position?"
+  ]
+};
+
+let typingMsgEl = null;
+function askQ(num) {
+  appState.q = num;
+  const type = document.getElementById('int-type').value;
+  const pool = type.includes('HR') ? qBank.hr : qBank.tech;
+  const q = pool[(num-1) % pool.length];
+
+  document.getElementById('q-counter').textContent = num + ' / ' + appState.total;
+  document.getElementById('prog-right').textContent = 'Q' + num + ' of ' + appState.total;
+  document.getElementById('prog-fill').style.width = ((num / appState.total) * 100) + '%';
+
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    setOrbState('speaking');
+    addMsg('ai', `<span style="color:var(--accent2);font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Question ${num}</span><br/>${q}`);
+    setTimeout(() => setOrbState('listening'), 3000);
+  }, 1600);
+}
+
+function showTyping() {
+  const body = document.getElementById('transcript-body');
+  typingMsgEl = document.createElement('div');
+  typingMsgEl.className = 'msg ai'; typingMsgEl.id = 'typing-el';
+  typingMsgEl.innerHTML = `<div class="msg-av">AI</div><div class="msg-body"><div class="msg-who">AI Interviewer</div><div class="msg-text"><div class="typing-dots"><span></span><span></span><span></span></div></div></div>`;
+  body.appendChild(typingMsgEl);
+  body.scrollTop = body.scrollHeight;
+}
+function removeTyping() {
+  const el = document.getElementById('typing-el');
+  if (el) el.remove();
+}
+function addMsg(role, html) {
+  const body = document.getElementById('transcript-body');
+  const el = document.createElement('div');
+  el.className = 'msg ' + role;
+  const initials = role === 'ai' ? 'AI' : (document.getElementById('cand-name').value||'You').substring(0,2).toUpperCase();
+  el.innerHTML = `<div class="msg-av">${initials}</div><div class="msg-body"><div class="msg-who">${role==='ai'?'AI Interviewer':'You'}</div><div class="msg-text">${html}</div></div>`;
+  body.appendChild(el);
+  body.scrollTop = body.scrollHeight;
+  if (role === 'ai') {
+    setOrbState('speaking');
+    const len = html.replace(/<[^>]*>/g,'').length;
+    setTimeout(() => setOrbState('idle'), Math.min(len * 35, 5000));
+  }
+}
+
+// ── Orb States ─────────────────────────────────
+function setOrbState(state) {
+  const orb = document.getElementById('orb-core');
+  const label = document.getElementById('orb-state-label');
+  const dot = document.getElementById('state-dot');
+  const txt = document.getElementById('state-text');
+  const freqEl = document.getElementById('freq-bars');
+
+  orb.className = 'orb-core';
+  label.className = 'orb-state-label';
+  freqEl.className = 'freq-bars';
+
+  if (state === 'speaking') {
+    orb.classList.add('speaking');
+    label.classList.add('speaking');
+    freqEl.classList.add('active');
+    txt.textContent = 'AI Speaking...';
+    startFreqAnim('speak');
+  } else if (state === 'listening') {
+    orb.classList.add('listening');
+    label.classList.add('listening');
+    freqEl.classList.add('active','listening');
+    txt.textContent = 'Listening to you...';
+    startFreqAnim('listen');
+  } else {
+    txt.textContent = 'Ready';
+    stopFreqAnim();
+  }
+}
+
+// ── Frequency bars ─────────────────────────────
+function buildFreqBars() {
+  const container = document.getElementById('freq-bars');
+  container.innerHTML = '';
+  const count = 24;
+  for (let i = 0; i < count; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'freq-bar';
+    const angle = (i / count) * 360;
+    const rad = angle * Math.PI / 180;
+    const r = 65;
+    const cx = 50 + Math.cos(rad) * r;
+    const cy = 50 + Math.sin(rad) * r;
+    bar.style.cssText = `
+      left: calc(${cx}% - 1.5px);
+      bottom: calc(${cy}% );
+      height: 6px;
+      transform: rotate(${angle + 90}deg);
+      transform-origin: bottom center;
+    `;
+    container.appendChild(bar);
+  }
+}
+function startFreqAnim(mode) {
+  stopFreqAnim();
+  const bars = document.querySelectorAll('.freq-bar');
+  freqInt = setInterval(() => {
+    bars.forEach((bar, i) => {
+      const h = mode === 'speak'
+        ? 6 + Math.random() * 18 + Math.sin(Date.now()/200 + i) * 6
+        : 4 + Math.random() * 10 + Math.sin(Date.now()/300 + i*0.5) * 4;
+      bar.style.height = h + 'px';
+    });
+  }, 60);
+}
+function stopFreqAnim() {
+  clearInterval(freqInt);
+  document.querySelectorAll('.freq-bar').forEach(b => b.style.height = '4px');
+}
+
+// ── Waveform canvas ────────────────────────────
+function drawWave(canvas, active, mode) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  if (!active) {
+    // flat idle line
+    ctx.beginPath();
+    ctx.moveTo(0, h/2);
+    ctx.lineTo(w, h/2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    return;
+  }
+
+  wavePhase += mode === 'speak' ? 0.08 : 0.05;
+  const color = mode === 'speak' ? '#b06bff' : '#00e5b0';
+  const amp = mode === 'speak' ? 28 : 18;
+
+  ctx.beginPath();
+  for (let x = 0; x < w; x++) {
+    const t = (x / w) * Math.PI * 6 + wavePhase;
+    const noise = Math.sin(t * 2.3 + wavePhase * 0.7) * 0.3;
+    const y = h/2 + Math.sin(t + noise) * amp * (0.6 + Math.random() * 0.4);
+    x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+
+  const grad = ctx.createLinearGradient(0, 0, w, 0);
+  grad.addColorStop(0, 'transparent');
+  grad.addColorStop(0.1, color);
+  grad.addColorStop(0.9, color);
+  grad.addColorStop(1, 'transparent');
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 2;
+  ctx.shadowBlur = 10;
+  ctx.shadowColor = color;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Mirror wave below
+  ctx.globalAlpha = 0.25;
+  ctx.beginPath();
+  for (let x = 0; x < w; x++) {
+    const t = (x / w) * Math.PI * 6 + wavePhase;
+    const noise = Math.sin(t * 2.3 + wavePhase * 0.7) * 0.3;
+    const y = h/2 - Math.sin(t + noise) * amp * 0.5 * (0.6 + Math.random() * 0.4);
+    x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+let waveAnimId = null;
+function startWaveAnim(mode) {
+  const canvas = document.getElementById('waveCanvas');
+  function loop() {
+    const orbCore = document.getElementById('orb-core');
+    const active = orbCore.classList.contains('speaking') || orbCore.classList.contains('listening');
+    const m = orbCore.classList.contains('speaking') ? 'speak' : 'listen';
+    drawWave(canvas, active, m);
+    waveAnimId = requestAnimationFrame(loop);
+  }
+  if (waveAnimId) cancelAnimationFrame(waveAnimId);
+  loop();
+}
+
+// ── Mic ────────────────────────────────────────
+function toggleMic() {
+  appState.mic = !appState.mic;
+  const btn = document.getElementById('mic-btn');
+  btn.classList.toggle('active', appState.mic);
+  btn.textContent = appState.mic ? '🔴' : '🎤';
+  animMiniWave(appState.mic);
+  if (appState.mic) setOrbState('listening');
+  else if (!appState.speaking) setOrbState('idle');
+}
+
+function initMiniWave() {
+  const container = document.getElementById('mini-wave');
+  container.innerHTML = '';
+  for (let i = 0; i < 32; i++) {
+    const b = document.createElement('div');
+    b.className = 'mw-bar'; container.appendChild(b);
+  }
+}
+function animMiniWave(active) {
+  clearInterval(wavInt);
+  const bars = document.querySelectorAll('.mw-bar');
+  if (!active) { bars.forEach(b => b.style.height = '3px'); return; }
+  wavInt = setInterval(() => {
+    bars.forEach(b => {
+      b.style.height = (3 + Math.random() * 28) + 'px';
+      b.style.opacity = 0.3 + Math.random() * 0.7;
+    });
+  }, 70);
+}
+
+// ── Submit ─────────────────────────────────────
+const sampleAns = [
+  "I'd start by defining clear RESTful endpoints with proper HTTP methods, implement JWT authentication, add rate limiting at the API gateway level, and use horizontal scaling with load balancers for high availability.",
+  "SQL is ideal for structured relational data where consistency matters — like financial records. NoSQL like MongoDB or DynamoDB works better for flexible schemas, high-throughput writes, and unstructured data like user activity logs.",
+  "I have strong experience with AWS — particularly EC2, S3, Lambda, RDS, and CloudFront. I've built CI/CD pipelines with CodePipeline and managed infrastructure as code using CloudFormation and Terraform.",
+];
+let ansIdx = 0;
+function submitAnswer() {
+  if (appState.mic) toggleMic();
+  const ans = sampleAns[ansIdx % sampleAns.length]; ansIdx++;
+  addMsg('user', ans);
+  setOrbState('speaking');
+  setTimeout(() => {
+    addMsg('ai', 'Great answer! You covered the key concepts well. Moving to the next question...');
+    if (appState.q >= appState.total) {
+      setTimeout(goReport, 2500);
+    } else {
+      setTimeout(() => askQ(appState.q + 1), 2800);
+    }
+  }, 1400);
+}
+
+// ── Timer ──────────────────────────────────────
+function startTimer() {
+  clearInterval(timerInt);
+  appState.secs = 0;
+  timerInt = setInterval(() => {
+    appState.secs++;
+    const m = String(Math.floor(appState.secs/60)).padStart(2,'0');
+    const s = String(appState.secs%60).padStart(2,'0');
+    document.getElementById('timer').textContent = m+':'+s;
+  }, 1000);
+}
+
+// ── Report animation ───────────────────────────
+function animateReport() {
+  const circ = 2 * Math.PI * 54;
+  const score = 78;
+  document.getElementById('donut-fill').style.strokeDashoffset = circ - (score/100)*circ;
+  setTimeout(() => {
+    document.getElementById('s1').style.width = '82%';
+    document.getElementById('s2').style.width = '75%';
+    document.getElementById('s3').style.width = '70%';
+    document.getElementById('s4').style.width = '88%';
+  }, 200);
+}
+function resetSkillBars() {
+  ['s1','s2','s3','s4'].forEach(id => document.getElementById(id).style.width = '0%');
+  document.getElementById('donut-fill').style.strokeDashoffset = 339.3;
+}
+
+// ── Keyboard ───────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('page-interview').classList.contains('active')) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.code === 'Space') { e.preventDefault(); toggleMic(); }
+  if (e.code === 'Enter') submitAnswer();
+});
+
+// ── Init ───────────────────────────────────────
+startWaveAnim();
+</script>
+</body>
+</html>
